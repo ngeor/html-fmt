@@ -104,7 +104,7 @@ Supported elements:
 
 ### Requirements
 
-The project uses [npm workspaces](https://docs.npmjs.com/cli/v8/using-npm/workspaces).
+The project uses [npm workspaces](https://docs.npmjs.com/cli/v12/using-npm/workspaces).
 
 ### Bumping version
 

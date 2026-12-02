@@ -7,24 +7,20 @@
   "license": "MIT",
   "main": "out/index.js",
   "bin": "out/index.js",
+  "type": "module",
   "scripts": {
     "compile": "tsc",
-    "start": "ts-node src/index.ts",
+    "start": "src/index.ts",
     "test": "echo \"No tests yet\"",
     "prepack": "npm run compile"
   },
   "devDependencies": {
-    "@types/chai": "^4.2.18",
-    "@types/mocha": "^9.0.0",
-    "@types/node": "^18.0.0",
-    "chai": "^4.3.4",
-    "mocha": "^10.0.0",
-    "ts-node": "^10.0.0",
-    "typescript": "^4.2.4"
+    "@types/node": "24.x",
+    "typescript": "^6.0.3"
   },
   "dependencies": {
-    "@ngeor/html-fmt-core": "^0.8.0",
-    "commander": "^9.0.0"
+    "@ngeor/html-fmt-core": "^0.9.3",
+    "commander": "^15.1.0"
   },
   "publishConfig": {
     "access": "public"

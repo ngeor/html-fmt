@@ -1,15 +1,19 @@
 {
     "compilerOptions": {
         "declaration": true,
+        "module": "Node16",
+        "target": "ES2022",
         "outDir": "./out",
+        "lib": [
+            "ES2022"
+        ],
+        "types": [
+            "node",
+            "mocha",
+        ],
         "allowJs": false,
-        "target": "es6",
-        "module": "commonjs",
-        "moduleResolution": "node",
         "sourceMap": true,
-        "strict": true,
-    },
-    "include": [
-        "src/**/*.ts"
-    ]
+        "rootDir": "src",
+        "strict": true
+    }
 }

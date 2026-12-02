@@ -1,6 +1,6 @@
-import { format } from "./index";
+import { format } from "./index.js";
 import { expect } from "chai";
-import { VoidTagsTrailingSlashStyle, AttributeQuoteStyle } from "./FormatOptions";
+import { VoidTagsTrailingSlashStyle, AttributeQuoteStyle } from "./FormatOptions.js";
 
 describe('index', () => {
     it('should parse a div', () => {
