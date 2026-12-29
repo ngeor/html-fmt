@@ -592,6 +592,18 @@ describe('index', () => {
 `);
     });
 
+    it('should preserve an Angular *ngIf directive', () => {
+        const input = '<div *ngIf="isVisible">Visible</div>';
+        const result = format(input);
+        expect(result).to.eql(input + "\n");
+    });
+
+    it('should preserve *ngFor alongside a bracket attribute', () => {
+        const input = '<li [title]="item.name" *ngFor="let item of items">{{ item.name }}</li>';
+        const result = format(input);
+        expect(result).to.eql(input + "\n");
+    });
+
     describe('extraNonIndentingTags', () => {
         it('should indent head and body', () => {
             const input = `<html>
