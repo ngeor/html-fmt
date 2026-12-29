@@ -164,7 +164,7 @@ export class Parser {
         return result;
     }
 
-    readAttributes(): Attribute[] {
+    readAttributes(tagName = ''): Attribute[] {
         let result: Attribute[] = [];
         while (!this.reader.eof && this.reader.currentChar !== '>' && this.reader.currentChar !== '/' && this.reader.currentChar !== '~') {
             if (this.reader.peek('<TMPL_IF')) {
@@ -182,10 +182,17 @@ export class Parser {
             } else if (this.reader.peekWhitespace()) {
                 this.reader.skipWhitespace();
             } else {
-                if (!this.isTagNameChar(this.reader.currentChar)) {
+                // A structural directive such as *ngIf must start a separate attribute on a named tag.
+                const prefix = tagName && this.reader.peek('*') && /(^|\s)$/.test(this.reader.currentRow)
+                    ? this.reader.readOne()
+                    : '';
+                const validStart = prefix
+                    ? /[a-zA-Z_]/.test(this.reader.currentChar)
+                    : this.isTagNameChar(this.reader.currentChar);
+                if (!validStart) {
                     throw new Error(`L${this.reader.row + 1}C${this.reader.col + 1} Unexpected attribute name ${this.reader.currentChar} in ${this.reader.currentRow}`);
                 }
-                const attrName = this.readTagName();
+                const attrName = prefix + this.readTagName();
                 this.reader.skipWhitespace();
                 const attrValue = this.readOptionalAttributeValue();
                 result.push(new NameValueAttribute(attrName, attrValue));
@@ -316,11 +323,11 @@ export class Parser {
                 // no more arguments
                 tagAttributes = inlineArguments;
             } else {
-                tagAttributes = inlineArguments.concat(this.readAttributes());
+                tagAttributes = inlineArguments.concat(this.readAttributes(tagName));
             }
         } else {
             // read attribute list
-            tagAttributes = this.readAttributes();
+            tagAttributes = this.readAttributes(tagName);
             if (this.reader.currentChar === '/') {
                 hasTrailingSlash = true;
                 this.reader.readOne();
