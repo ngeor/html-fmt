@@ -71,6 +71,7 @@ export class Formatter {
     private tagName = '';
     private lastText = '';
     private state: State = State.Initial;
+    private optionIndented = false;
     private nonIndentingTags: Set<String> = new Set();
     readonly parser: Parser;
     readonly writer: Writer;
@@ -141,7 +142,20 @@ export class Formatter {
         return this.writer.output;
     }
 
+    // An omitted </option> ends at the next sibling or at the end of its parent.
+    private endImplicitOption(): void {
+        if (this.optionIndented) {
+            this.writer.decreaseIndentation();
+            this.optionIndented = false;
+        }
+    }
+
     onOpenTag(openTag: string, tagAttributes: Attribute[], hasTrailingSlash: boolean, trimsLeftWhitespace: boolean, trimsRightWhitespace: boolean): void {
+        const name = openTag.toLowerCase();
+        if (name === 'option' || name === 'optgroup' || name === 'hr') {
+            this.endImplicitOption();
+        }
+
         const previousTagName = this.tagName;
         this.tagName = openTag;
         this.lastText = ''; // reset
@@ -203,6 +217,9 @@ export class Formatter {
         this.writer.pendingEndOfLine = true;
         if (!hasTrailingSlash && !this.isNonIndentingTag(this.tagName)) {
             this.writer.increaseIndentation();
+            if (name === 'option') {
+                this.optionIndented = true;
+            }
         }
 
         this.state = addTrailingSlash ? State.CloseTag : State.OpenTag;
@@ -267,6 +284,13 @@ export class Formatter {
     }
 
     onCloseTag(closeTag: string): void {
+        const name = closeTag.toLowerCase();
+        if (name === 'option') {
+            this.optionIndented = false;
+        } else if (name === 'datalist' || name === 'select' || name === 'optgroup') {
+            this.endImplicitOption();
+        }
+
         if (!this.isNonIndentingTag(closeTag)) {
             this.writer.decreaseIndentation();
         }
@@ -298,7 +322,9 @@ export class Formatter {
     }
 
     onText(text: string): void {
-        this.lastText = text;
+        // The newline before the next option isn't part of its sibling's label.
+        this.lastText = this.optionIndented && this.tagName.toLowerCase() === 'option'
+            ? text.trimRight() : text;
         if (this.lastText.indexOf("\n") >= 0) {
             this.writer.endLineIfPending();
             this.writer.startLine();

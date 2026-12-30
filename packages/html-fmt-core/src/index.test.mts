@@ -19,6 +19,63 @@ describe('index', () => {
 `);
     });
 
+    it('should indent datalist options with omitted end tags as siblings', () => {
+        const input = '<div><datalist><option value="A"><option value="B"></datalist><p>Next</p></div>';
+        const expected =
+`<div>
+    <datalist>
+        <option value="A">
+        <option value="B">
+    </datalist>
+    <p>Next</p>
+</div>
+`;
+        expect(format(input)).to.eql(expected);
+        expect(format(expected)).to.eql(expected);
+    });
+
+    it('should mix implicit, explicit and self-closing options without losing indentation', () => {
+        const input = '<datalist><OPTION>A<option>B</option><option/><option>C</datalist>';
+        const expected =
+`<datalist>
+    <OPTION>A
+    <option>B</option>
+    <option/>
+    <option>C
+</datalist>
+`;
+        expect(format(input)).to.eql(expected);
+        expect(format(expected)).to.eql(expected);
+    });
+
+    it('should not undo indentation for a non-indenting option', () => {
+        const input = '<div><datalist><option><option></datalist><p>Next</p></div>';
+        expect(format(input, { extraNonIndentingTags: ['option'] })).to.eql(
+`<div>
+    <datalist>
+        <option>
+        <option>
+    </datalist>
+    <p>Next</p>
+</div>
+`);
+    });
+
+    it('should end an option before a select separator, group or closing tag', () => {
+        const input = '<select><option>A<hr><option>B<optgroup><option>C</optgroup><option>D</select>';
+        expect(format(input)).to.eql(
+`<select>
+    <option>A
+    <hr>
+    <option>B
+    <optgroup>
+        <option>C
+    </optgroup>
+    <option>D
+</select>
+`);
+    });
+
     it('should parse an option with TMPL_V', () => {
         const input = `<option value="<TMPL_V orgunit.id>">
             <TMPL_V orgunit.name>
